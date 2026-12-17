@@ -29,6 +29,14 @@ window.CHANNELS = {
       { id: 'ads', name: '고가 광고 참여 매장 수', sec: 15 },
       { id: 'paid', name: '월정액 유료 매장 수', sec: 15 },
       { id: 'autopay', name: '자동결제', sec: 15 },
+      /* AI-Native 사례 공유(slides-native.js). off:true = 새로 생길 때 꺼진 채로 추가(관리 페이지에서 켬) */
+      { id: 'native1', name: 'AI-Native 사례 공유 1회차', sec: 12, off: true },
+      { id: 'native2', name: 'AI-Native 사례 공유 2회차', sec: 12, off: true },
+      { id: 'native3', name: 'AI-Native 사례 공유 3회차', sec: 12, off: true },
+      { id: 'native4', name: 'AI-Native 사례 공유 4회차', sec: 12, off: true },
+      { id: 'native5', name: 'AI-Native 사례 공유 5회차', sec: 12, off: true },
+      { id: 'native6', name: 'AI-Native 사례 공유 6회차', sec: 12, off: true },
+      { id: 'native7', name: 'AI-Native 사례 공유 7회차', sec: 12, off: true },
     ],
   },
   tv: {
@@ -97,7 +105,7 @@ window.normalizeConfig = function (cfg, ch) {
         start: dateOk(s.start), end: dateOk(s.end), on: s.on === true, sec: Math.max(1, Math.min(14400, +s.sec || 60)) });
     }
   });
-  known.forEach(base => out.push({ id: base.id, on: true, sec: base.sec }));
+  known.forEach(base => out.push({ id: base.id, on: !base.off, sec: base.sec }));   // off:true 인 기본 슬라이드는 꺼진 채로 추가
   const solo = cfg && cfg.solo && out.some(s => s.id === cfg.solo) ? cfg.solo : null;
   /* theme: '' = 기본, 'xmas' = 크리스마스(카페테리아 LED 지표 화면 위에 눈·전구·트리 장식. 지표 데이터는 그대로) */
   const theme = window.THEMES[cfg && cfg.theme] ? cfg.theme : '';
