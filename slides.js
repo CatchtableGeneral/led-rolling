@@ -69,7 +69,7 @@ const dateOk = s => (typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s)) ? s
 
 /* 지표 화면 배경색(카페테리아 LED): '#0e0f37', '#0e0f37ff'(뒤 ff 는 투명도라 버림), '0e0f37', '#abc' 모두 받아 '#0e0f37' 꼴로. 틀리면 '' = 기본색 */
 /* 화면 테마(카페테리아 LED). bg = 테마 기본 배경색(관리 페이지에서 배경색을 따로 고르면 그 색) */
-window.THEMES = { xmas: { name: '크리스마스', bg: '#0b3a2b' } };
+window.THEMES = { xmas: { name: '크리스마스', bg: '#561524' } };
 window.normBg = function (v) {
   const m = /^#?([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(String(v || '').trim());
   if (!m) return '';
