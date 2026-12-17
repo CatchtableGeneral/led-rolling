@@ -106,7 +106,7 @@
     const py = v => C.gy0 + (top - v) / ax.step * C.gdy;
     const T = Object.fromEntries(LAYOUT.texts.map(o => [o.id, o]));
     let s = `<svg viewBox="0 0 3400 1000" xmlns="http://www.w3.org/2000/svg" style="width:3400px;height:1000px;display:block">`;
-    s += `<rect width="3400" height="1000" fill="${LAYOUT.bg}"/>`;
+    s += `<rect width="3400" height="1000" fill="${window.LED_BG || LAYOUT.bg}"/>`;   // 관리 페이지에서 고른 배경색(없으면 기본)
     s += `<image href="${logoHref}" x="${X(LAYOUT.logo.x)}" y="${Y(LAYOUT.logo.y)}" width="${L(LAYOUT.logo.w)}"/>`;
     const ic = LAYOUT.icon;
     s += `<circle cx="${X(ic.cx)}" cy="${Y(ic.cy)}" r="${L(ic.r)}" fill="none" stroke="${ORANGE}" stroke-width="${L(1.2)}"/>` +
