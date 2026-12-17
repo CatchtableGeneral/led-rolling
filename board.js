@@ -156,7 +156,7 @@
     const T = texts(spec);
     const by = Object.fromEntries(T.map(o => [o.id, o]));
     let s = `<svg viewBox="0 0 3400 1000" xmlns="http://www.w3.org/2000/svg" style="width:3400px;height:1000px;display:block">`;
-    s += `<rect width="3400" height="1000" fill="${BG}"/>`;
+    s += `<rect width="3400" height="1000" fill="${window.LED_BG || BG}"/>`;   // 관리 페이지에서 고른 배경색(없으면 기본)
     s += `<image href="${logoHref}" x="${X(BASE.logo.x)}" y="${Y(BASE.logo.y)}" width="${L(BASE.logo.w)}"/>`;
     const ic = BASE.icon;
     s += `<circle cx="${X(ic.cx)}" cy="${Y(ic.cy)}" r="${L(ic.r)}" fill="none" stroke="${ORANGE}" stroke-width="${L(1.2)}"/>` +
