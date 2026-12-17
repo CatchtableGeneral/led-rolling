@@ -29,6 +29,24 @@
   #stage[data-ch="tv"] .slide.standby img { width:30%; }   /* 사무실 TV: 로고가 작아 보인다는 요청으로 18% → 30% (2026-11-20) */
   svg { display:block; width:100%; height:100%; }
   .f { font-family:'Helvetica Neue',Helvetica,Arial,sans-serif; }
+  /* 크리스마스 테마(카페테리아 LED, 관리 페이지 '테마'): 슬라이드 위에 장식만 얹음 — 지표 그림·데이터는 그대로.
+     눈은 무늬 판 3겹을 아래로 미는 방식(그래픽 카드가 처리해 가벼움). 장식은 지표 화면 공통 빈자리(맨 위 띠·오른쪽 위·왼쪽 아래)에만 */
+  #xmas { position:absolute; inset:0; pointer-events:none; z-index:5; display:none; overflow:hidden; }
+  #stage.xmas #xmas { display:block; }
+  #stage[data-kind="off"] #xmas { display:none; }                       /* 대기 화면(로고)엔 장식 없음 */
+  #xmas .sway { position:absolute; inset:0; animation:xmSway 9s ease-in-out infinite alternate; }
+  #xmas .snow { position:absolute; left:-80px; top:-1000px; width:3560px; height:2000px; background-repeat:repeat; will-change:transform; animation:xmFall linear infinite; }
+  @keyframes xmFall { from { transform:translateY(0); } to { transform:translateY(1000px); } }
+  @keyframes xmSway { from { transform:translateX(-30px); } to { transform:translateX(30px); } }
+  #xmas .deco { position:absolute; inset:0; opacity:0; transition:opacity .8s ease; }
+  #stage[data-kind="metric"] #xmas .deco.m, #stage[data-kind="intro"] #xmas .deco.i,
+  #stage[data-kind="metric"] #xmas .deco.top, #stage[data-kind="intro"] #xmas .deco.top { opacity:1; }   /* 올린 이미지·영상 위엔 눈만 */
+  #xmas .tw { animation:xmTw 2.6s ease-in-out infinite alternate; }
+  #xmas .tw.b { animation-delay:-.9s; } #xmas .tw.c { animation-delay:-1.8s; }
+  @keyframes xmTw { from { opacity:1; } to { opacity:.3; } }
+  #xmas .swing { transform-box:view-box; animation:xmSwing 4.5s ease-in-out infinite alternate; }
+  #xmas .swing.s1 { animation-duration:5.5s; animation-delay:-2s; } #xmas .swing.s2 { animation-duration:5s; animation-delay:-3.5s; }
+  @keyframes xmSwing { from { transform:rotate(-4deg); } to { transform:rotate(4deg); } }
   .k { font-family:'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif; }
 </style>
 </head>
@@ -51,27 +69,28 @@
     </g>
   </svg>
   </section>
+  <div id="xmas" aria-hidden="true"></div>
 </div>
 <script>
   /* 안전장치: 아래 본 스크립트가 시작하지 못하면(파일을 하나씩 올리는 도중 새로고침된 경우 등) 2분 뒤 다시 불러옴.
      본 스크립트가 정상으로 시작하면 window.__ledOk = true 로 표시해 이 예약이 무시됨 */
   setTimeout(function () { if (!window.__ledOk) location.reload(); }, 2 * 60 * 1000);
 </script>
-<script src="slides.js?v=20261217-1"></script>
-<script src="demo-data.js?v=20261217-1"></script>
-<script src="assets.js?v=20261217-1"></script>
-<script src="board.js?v=20261217-1"></script>
-<script src="layouts.js?v=20261217-1"></script>
-<script src="slide-stores.js?v=20261217-1"></script>
-<script src="slides-board.js?v=20261217-1"></script>
-<script src="slides-revenue.js?v=20261217-1"></script>
+<script src="slides.js?v=20261217-2"></script>
+<script src="demo-data.js?v=20261217-2"></script>
+<script src="assets.js?v=20261217-2"></script>
+<script src="board.js?v=20261217-2"></script>
+<script src="layouts.js?v=20261217-2"></script>
+<script src="slide-stores.js?v=20261217-2"></script>
+<script src="slides-board.js?v=20261217-2"></script>
+<script src="slides-revenue.js?v=20261217-2"></script>
 <script>
   /* 데이터 출처
      1) Firebase 실시간 DB(FB_URL)가 있으면: 설정·지표를 실시간 스트림으로 받음 → 관리자 저장 1~2초 뒤 반영. 끊기면 15초마다 다시 읽음
      2) 없으면 GitHub: config.json 은 GitHub API(ETag 조건부, 90초, 네트워크당 시간당 60회 한도 → 임박하면 raw로), data.json 은 raw(5분 캐시)
      업로드 이미지는 항상 GitHub raw(uploads/…, 파일 이름이 매번 새로 생겨 캐시 영향 없음)
      GitHub가 아닌 곳(내 PC 시험)에서 열면 같은 폴더의 파일을 읽음. 시험용: ?fb=<주소> 로 Firebase 주소를 바꿔 넣을 수 있음 */
-  const BUILD = '20261217-1';   // 파일을 고쳐 올릴 때마다 바꿈(위 <script src=…?v=> 와 같은 값). 송출 화면이 10분마다 확인해 바뀌었으면 스스로 새로고침
+  const BUILD = '20261217-2';   // 파일을 고쳐 올릴 때마다 바꿈(위 <script src=…?v=> 와 같은 값). 송출 화면이 10분마다 확인해 바뀌었으면 스스로 새로고침
   const P = new URLSearchParams(location.search);
   /* 송출 채널: index.html = 카페테리아 LED(3400×1000), ?ch=tv = 사무실 TV, (1920×1080), ?ch=tv2 = 카페테리아 세로 TV, ?ch=tv3 = 스낵바 세로 TV (1080×1920), ?ch=tv4 = 판교사무실B-라운지TV (TV 2대, 3840×1080, 영상 가능). 등록부는 slides.js */
   const CH = window.CHANNELS[P.get('ch')] ? P.get('ch') : 'led';
@@ -129,30 +148,47 @@
     if (active.length) show(active[pos % active.length].id);
   }
   let lastData = null;
-  function applyData(data) {
+  function applyData(data, stand) {
     if (CH !== 'led' || !data || !data.rows) return;   // 시트 지표는 LED 채널만 사용
     lastData = data;
-    try { localStorage.setItem('led_data_cache', JSON.stringify(data)); } catch (e) {}
+    if (!stand) { dataReal = true; try { localStorage.setItem('led_data_cache', JSON.stringify(data)); } catch (e) {} }   // 임시(마지막·데모) 데이터는 저장하지 않음
     const k = JSON.stringify(data);
     if (k === dataKey) return;
     dataKey = k;
     mountSlides(data);
   }
+  /* 지표를 아직 못 받았을 때 임시로 그릴 데이터: 마지막으로 받은 데이터, 없으면 데모. 이미 그려진 게 있으면 그대로 */
+  function dataStandIn() {
+    if (dataKey) return;
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem('led_data_cache')); } catch (x) {}
+    applyData((d && d.rows) ? d : window.LED_DEMO, true);
+  }
+  /* 2026-12-17 관리 페이지 '크게 보기'에서 인트로 말고 전부 검게 나온 원인: 지표 요청이 응답 없이 멈추면(실패도 아니라 대체 데이터로도
+     안 넘어감) 지표 화면이 아예 만들어지지 않음. → 요청은 10초 제한, 4초 안에 못 받으면 우선 마지막 데이터로 그리고,
+     실패하면 5분이 아니라 15초 뒤 다시 시도(진짜 데이터를 받으면 그때 다시 그림) */
+  let dataReal = false, dataRetry = 0;
   async function refreshData() {
     if (FB && fbLive) return;                 // 실시간 스트림이 살아 있으면 따로 읽을 필요 없음
+    clearTimeout(dataRetry);
+    const early = setTimeout(dataStandIn, 4000);
     let data;
     try {
-      const r = await fetch(FB ? FB + '/led/data.json' : RAW + 'data.json?t=' + Date.now(), { cache: 'no-store' });
+      const ac = window.AbortController ? new AbortController() : null;
+      const t = ac && setTimeout(() => ac.abort(), 10000);
+      const r = await fetch(FB ? FB + '/led/data.json' : RAW + 'data.json?t=' + Date.now(), { cache: 'no-store', signal: ac ? ac.signal : undefined });
+      clearTimeout(t);
       if (!r.ok) throw new Error(r.status);
       data = await r.json();
       if (typeof data === 'string') data = JSON.parse(data);
       if (!data || !data.rows) throw new Error('no rows');
     } catch (e) {
-      if (dataKey) return;                                                             // 이미 그려진 데이터가 있으면 유지
-      try { data = JSON.parse(localStorage.getItem('led_data_cache')); } catch (x) {}   // 실패 시 마지막 데이터
-      if (!data) data = window.LED_DEMO;                                                // 처음부터 못 받으면 데모 데이터
-      if (!data) return;
+      clearTimeout(early);
+      dataStandIn();                                                                   // 실패 시 마지막 데이터(없으면 데모)
+      if (!dataReal) dataRetry = setTimeout(refreshData, 15000);                       // 진짜 데이터를 받을 때까지 15초마다
+      return;
     }
+    clearTimeout(early);
     applyData(data);
   }
 
@@ -273,6 +309,8 @@
 
   /* 꺼지는 화면의 영상은 멈춤 */
   function show(id) {
+    const cur = document.querySelector('.slide[data-id="' + id + '"]');   // 테마 장식용: 지금 화면 종류
+    document.getElementById('stage').dataset.kind = id === 'intro' ? 'intro' : (!cur || id === 'standby') ? 'off' : cur.classList.contains('custom') ? 'other' : 'metric';
     secEls().forEach(e => {
       const on = e.dataset.id === id; e.classList.toggle('on', on);
       const v = !on && e.querySelector('video'); if (v && !v.paused) v.pause();
@@ -466,9 +504,87 @@
     if (bg) st.style.setProperty('--led-bg', bg); else st.style.removeProperty('--led-bg');
     if (lastData) { dataKey = ''; applyData(lastData); }
   }
+  /* ---------- 크리스마스 테마 ---------- */
+  let themeNow = '', xmasBuilt = false;
+  function buildXmas() {
+    if (xmasBuilt) return; xmasBuilt = true;
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;   // 매번 같은 무늬
+    /* 눈송이 무늬 판(가로 w × 세로 500, 세로로 이어 붙여도 이음새 없음) */
+    const tile = (w, n, r0, r1, o0, o1) => {
+      let c = '';
+      for (let i = 0; i < n; i++) {
+        const r = r0 + rnd() * (r1 - r0), x = r + rnd() * (w - 2 * r), y = r + rnd() * (500 - 2 * r);
+        c += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r * 1.7).toFixed(1)}" fill="url(#g)" opacity="${(o0 + rnd() * (o1 - o0)).toFixed(2)}"/>`;
+      }
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="500"><defs><radialGradient id="g"><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>${c}</svg>`;
+      return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+    };
+    const layer = (w, n, r0, r1, o0, o1, dur) => `<div class="snow" style="background-image:${tile(w, n, r0, r1, o0, o1)};background-size:${w}px 500px;animation-duration:${dur}s"></div>`;
+    /* 맨 위 전구 줄: 170px 마다 처지는 전선 + 전구(4색, 3묶음이 번갈아 반짝임). 카드(위 52px~) 위에서 끝나도록 아래 끝 43px */
+    const COL = ['#ff4b4b', '#ffd34d', '#3fd68a', '#55b6ff'];
+    let wire = 'M0 4', bulbs = ['', '', ''], glow = '';
+    for (let i = 0, x = 0; x < 3400; i++, x += 170) {
+      wire += ` Q${x + 85} 28 ${x + 170} 4`;
+      const cx = x + 85, col = COL[i % 4];
+      bulbs[i % 3] += `<circle cx="${cx}" cy="31" r="26" fill="url(#gl${i % 4})"/><rect x="${cx - 5}" y="13" width="10" height="8" rx="2" fill="#c9b27a"/><ellipse cx="${cx}" cy="31" rx="8" ry="11" fill="${col}"/>`;
+    }
+    const glows = COL.map((c, k) => `<radialGradient id="gl${k}"><stop offset="0" stop-color="${c}" stop-opacity=".75"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('');
+    /* 트리(가운데 x, 바닥 y, 높이 h) */
+    const tree = (x, y, h) => {
+      const w = h * 0.78, tri = (top, base, hw, c) => `<path d="M${x} ${y - h * top} L${x + hw} ${y - h * base} L${x - hw} ${y - h * base} Z" fill="${c}"/>`;
+      const orn = [[-.2, .2, '#ff4b4b'], [.18, .27, '#ffd34d'], [-.06, .43, '#55b6ff'], [.13, .52, '#ff4b4b'], [-.1, .66, '#ffd34d'], [.05, .74, '#3fd68a'], [.24, .16, '#55b6ff'], [-.27, .13, '#ffd34d']]
+        .map(([dx, dy, c]) => `<circle cx="${x + dx * w}" cy="${y - h * (0.1 + dy * 0.8)}" r="${h * 0.028}" fill="${c}"/>`).join('');
+      const st = h * 0.075, star = Array.from({ length: 10 }, (_, k) => { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? st * 0.45 : st; return `${(x + r * Math.cos(a)).toFixed(1)},${(y - h * 0.93 + r * Math.sin(a)).toFixed(1)}`; }).join(' ');
+      return `<rect x="${x - w * 0.07}" y="${y - h * 0.12}" width="${w * 0.14}" height="${h * 0.12}" fill="#6b4226"/>`
+        + tri(.55, .1, w / 2, '#1d7a4b') + tri(.76, .36, w * .39, '#22905a') + tri(.93, .6, w * .27, '#28a768') + orn
+        + `<polygon points="${star}" fill="#ffd34d"/>`;
+    };
+    const gift = (x, y, w, h, c, rb) => `<rect x="${x}" y="${y - h}" width="${w}" height="${h}" rx="4" fill="${c}"/><rect x="${x + w / 2 - 7}" y="${y - h}" width="14" height="${h}" fill="${rb}"/><rect x="${x}" y="${y - h * 0.62}" width="${w}" height="12" fill="${rb}"/>`
+      + `<ellipse cx="${x + w / 2 - 14}" cy="${y - h - 8}" rx="16" ry="9" fill="${rb}"/><ellipse cx="${x + w / 2 + 14}" cy="${y - h - 8}" rx="16" ry="9" fill="${rb}"/>`;
+    /* 줄에 매달린 장식볼(줄 위 끝 = 전구 줄, 천천히 흔들림) */
+    const ball = (x, y, r, c, k) => `<g class="swing s${k}" style="transform-origin:${x}px 16px">`
+      + `<line x1="${x}" y1="16" x2="${x}" y2="${y - r - 10}" stroke="#d9c690" stroke-width="3"/>`
+      + `<rect x="${x - r * 0.3}" y="${y - r - 12}" width="${r * 0.6}" height="14" rx="3" fill="#d9c690"/>`
+      + `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x - r * 0.35}" cy="${y - r * 0.35}" r="${r * 0.22}" fill="#fff" opacity=".55"/>`
+      + `<path d="M${x - r} ${y} Q${x} ${y + r * 0.35} ${x + r} ${y}" fill="none" stroke="#fff" stroke-width="3" opacity=".35"/></g>`;
+    const SERIF = `font-family="Georgia,'Times New Roman',serif" font-style="italic" font-weight="700"`;
+    const svg = (cls, body) => `<svg class="deco ${cls}" viewBox="0 0 3400 1000" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+    document.getElementById('xmas').innerHTML =
+      '<div class="sway">' + layer(620, 13, 2.5, 4, .45, .7, 30) + layer(880, 7, 4, 6, .6, .85, 20) + layer(1160, 3, 6.5, 9, .8, .95, 14) + '</div>'
+      + svg('top', `<defs>${glows}</defs><path d="${wire}" fill="none" stroke="#2f6b4a" stroke-width="3"/>`
+        + bulbs.map((b, k) => `<g class="tw ${'abc'[k]}">${b}</g>`).join(''))
+      /* 지표 화면(카드 오른쪽 끝 3154, 검은 판 174~947·720~3249 를 피함): 오른쪽 위 매달린 장식볼, 왼쪽 아래 트리·인사말·눈 더미 */
+      + svg('m', ball(3208, 160, 30, '#ff4b4b', 0) + ball(3286, 270, 38, '#ffd34d', 1) + ball(3348, 200, 28, '#3fd68a', 2)
+        + tree(150, 985, 230)
+        + `<text x="425" y="862" ${SERIF} font-size="60" fill="#ffd34d" text-anchor="middle">Merry</text>`
+        + `<text x="425" y="935" ${SERIF} font-size="60" fill="#ffd34d" text-anchor="middle">Christmas</text>`
+        + `<ellipse cx="200" cy="1004" rx="300" ry="28" fill="#fff" opacity=".92"/><ellipse cx="470" cy="1008" rx="150" ry="22" fill="#fff" opacity=".85"/>`)
+      /* 인트로: 아래 가운데 인사말, 양쪽 아래 트리 */
+      + svg('i', `<text x="1700" y="880" ${SERIF} font-size="76" fill="#ffd34d" text-anchor="middle">Merry Christmas &amp; Happy New Year</text>`
+        + tree(230, 985, 330) + gift(360, 985, 96, 76, '#e23b3b', '#ffd34d') + tree(3170, 985, 330) + gift(2944, 985, 96, 76, '#2f8f5b', '#fff')
+        + `<ellipse cx="290" cy="1006" rx="360" ry="34" fill="#fff" opacity=".92"/><ellipse cx="3110" cy="1006" rx="360" ry="34" fill="#fff" opacity=".92"/>`);
+  }
+  function applyTheme(t) {
+    if (t === themeNow) return;
+    themeNow = t;
+    if (t === 'xmas') buildXmas();
+    document.getElementById('stage').classList.toggle('xmas', t === 'xmas');
+  }
+  /* 배경색 + 테마를 한 번에: 배경색을 고르지 않았으면 테마 기본 배경색(크리스마스 = 짙은 초록) */
+  function applyLook(n) {
+    if (CH !== 'led') return;
+    const th = (window.THEMES || {})[n.theme] ? n.theme : '';
+    applyTheme(th);
+    applyBg(n.bg || (th ? window.THEMES[th].bg : ''));
+  }
+  /* 관리 페이지 미리보기: 배경색·테마를 고르는 즉시(저장 전) 다시 불러오지 않고 바로 바꿔 보여 줌 */
+  if (PREVIEW) addEventListener('message', e => {
+    const d = e.data;
+    if (d && d.type === 'led-look') applyLook({ bg: window.normBg(d.bg), theme: d.theme });
+  });
   function applyConfig(cfg) {
     curCfg = cfg;
-    applyBg(window.normalizeConfig(cfg, CH).bg);
+    applyLook(window.normalizeConfig(cfg, CH));
     const customs = window.normalizeConfig(cfg, CH).slides.filter(s => s.type === 'image' || s.type === 'video' || s.type === 'youtube');
     customs.forEach(c => { if (c.type === 'youtube') loadYT(c); else loadAsset(c.file); });
     syncCustomSections(customs);
