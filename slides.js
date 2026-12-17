@@ -68,6 +68,8 @@ window.todayStr = function () {
 const dateOk = s => (typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s)) ? s : '';
 
 /* 지표 화면 배경색(카페테리아 LED): '#0e0f37', '#0e0f37ff'(뒤 ff 는 투명도라 버림), '0e0f37', '#abc' 모두 받아 '#0e0f37' 꼴로. 틀리면 '' = 기본색 */
+/* 화면 테마(카페테리아 LED). bg = 테마 기본 배경색(관리 페이지에서 배경색을 따로 고르면 그 색) */
+window.THEMES = { xmas: { name: '크리스마스', bg: '#0b3a2b' } };
 window.normBg = function (v) {
   const m = /^#?([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(String(v || '').trim());
   if (!m) return '';
@@ -97,7 +99,9 @@ window.normalizeConfig = function (cfg, ch) {
   });
   known.forEach(base => out.push({ id: base.id, on: true, sec: base.sec }));
   const solo = cfg && cfg.solo && out.some(s => s.id === cfg.solo) ? cfg.solo : null;
-  return { slides: out, solo: solo, bg: window.normBg(cfg && cfg.bg), updatedAt: (cfg && cfg.updatedAt) || 0 };
+  /* theme: '' = 기본, 'xmas' = 크리스마스(카페테리아 LED 지표 화면 위에 눈·전구·트리 장식. 지표 데이터는 그대로) */
+  const theme = window.THEMES[cfg && cfg.theme] ? cfg.theme : '';
+  return { slides: out, solo: solo, bg: window.normBg(cfg && cfg.bg), theme: theme, updatedAt: (cfg && cfg.updatedAt) || 0 };
 };
 
 /* 노출 기간 안인지 (시작/종료일은 포함, 비워 두면 제한 없음) */
