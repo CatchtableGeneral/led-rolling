@@ -67,6 +67,14 @@ window.todayStr = function () {
 };
 const dateOk = s => (typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s)) ? s : '';
 
+/* 지표 화면 배경색(카페테리아 LED): '#0e0f37', '#0e0f37ff'(뒤 ff 는 투명도라 버림), '0e0f37', '#abc' 모두 받아 '#0e0f37' 꼴로. 틀리면 '' = 기본색 */
+window.normBg = function (v) {
+  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(String(v || '').trim());
+  if (!m) return '';
+  const h = m[1].length === 3 ? m[1].split('').map(c => c + c).join('') : m[1].slice(0, 6);
+  return '#' + h.toLowerCase();
+};
+
 /* 저장된 설정을 정리(채널 기준): 등록부에 없는 기본 슬라이드는 제거, 새 기본 슬라이드는 맨 뒤에 ON으로 추가,
    업로드 이미지·영상(type:'image'|'video')은 그대로 유지. 켜 두지 않은 한 OFF */
 window.normalizeConfig = function (cfg, ch) {
@@ -89,7 +97,7 @@ window.normalizeConfig = function (cfg, ch) {
   });
   known.forEach(base => out.push({ id: base.id, on: true, sec: base.sec }));
   const solo = cfg && cfg.solo && out.some(s => s.id === cfg.solo) ? cfg.solo : null;
-  return { slides: out, solo: solo, updatedAt: (cfg && cfg.updatedAt) || 0 };
+  return { slides: out, solo: solo, bg: window.normBg(cfg && cfg.bg), updatedAt: (cfg && cfg.updatedAt) || 0 };
 };
 
 /* 노출 기간 안인지 (시작/종료일은 포함, 비워 두면 제한 없음) */
